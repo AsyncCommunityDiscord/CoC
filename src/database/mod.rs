@@ -28,9 +28,24 @@ pub async fn create_tables(connection: &DatabaseConnection) -> Result<(), DbErr>
     let backend = connection.get_database_backend();
     let schema = Schema::new(backend);
     let sql_requests = [
-        backend.build(&schema.create_table_from_entity(game::Entity)),
-        backend.build(&schema.create_table_from_entity(player::Entity)),
-        backend.build(&schema.create_table_from_entity(participation::Entity)),
+        backend.build(
+            &schema
+                .create_table_from_entity(game::Entity)
+                .if_not_exists()
+                .to_owned(),
+        ),
+        backend.build(
+            &schema
+                .create_table_from_entity(player::Entity)
+                .if_not_exists()
+                .to_owned(),
+        ),
+        backend.build(
+            &schema
+                .create_table_from_entity(participation::Entity)
+                .if_not_exists()
+                .to_owned(),
+        ),
     ];
     for request in sql_requests {
         if let Err(err) = connection.execute_raw(request).await {

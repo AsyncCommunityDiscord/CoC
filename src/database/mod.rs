@@ -1,8 +1,6 @@
 use sea_orm::{ConnectionTrait, Database, DatabaseConnection, DbErr, Schema};
 
-mod game;
-mod participation;
-mod player;
+pub mod models;
 
 pub async fn init_connection(url: &str) -> Option<DatabaseConnection> {
     match Database::connect(url).await {
@@ -30,19 +28,19 @@ pub async fn create_tables(connection: &DatabaseConnection) -> Result<(), DbErr>
     let sql_requests = [
         backend.build(
             &schema
-                .create_table_from_entity(game::Entity)
+                .create_table_from_entity(models::game::Entity)
                 .if_not_exists()
                 .to_owned(),
         ),
         backend.build(
             &schema
-                .create_table_from_entity(player::Entity)
+                .create_table_from_entity(models::player::Entity)
                 .if_not_exists()
                 .to_owned(),
         ),
         backend.build(
             &schema
-                .create_table_from_entity(participation::Entity)
+                .create_table_from_entity(models::participation::Entity)
                 .if_not_exists()
                 .to_owned(),
         ),

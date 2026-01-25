@@ -5,7 +5,8 @@ use sea_orm::entity::prelude::*;
 #[sea_orm(table_name = "game")]
 pub struct Model {
     #[sea_orm(primary_key)]
-    pub id: String,
+    pub id: i32,
+    pub coding_handle: String,
     pub guild_id: i32,
     pub mode: String,
     pub date: DateTime,

@@ -1,0 +1,35 @@
+services:
+  database:
+    container_name: coc-discord-database
+    image: postgres:18-alpine
+    restart: unless-stopped
+    volumes:
+      - coc_bot_postgresql:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=bot
+      - POSTGRES_USER=pg
+      - POSTGRES_PASSWORD=pg
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pg -d bot"]
+      interval: 1s
+      timeout: 2s
+      retries: 5
+      start_period: 0s
+
+  discord-bot:
+    container_name: coc-discord-bot
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    depends_on:
+      database:
+        condition: service_healthy
+        restart: true
+    environment:
+      - COC__DATABASE_URL=postgresql://pg:pg@coc-discord-database:5432/bot
+
+volumes:
+  coc_bot_postgresql:

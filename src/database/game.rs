@@ -6,6 +6,7 @@ use sea_orm::entity::prelude::*;
 pub struct Model {
     #[sea_orm(primary_key)]
     pub id: String,
+    pub guild_id: i32,
     pub mode: String,
     pub date: DateTime,
     #[sea_orm(has_many)]

@@ -1,7 +1,7 @@
 use reqwest::Client;
 
 pub async fn fetch_data(handle: &str) -> Result<String, String> {
-    let api_url: String = std::env::var("COC__API_URL").expect("An API URL was expected");
+    let api_url: String = std::env::var("COC__API_GAME_INFO_URL").expect("An API URL was expected");
     match Client::new()
         .post(api_url)
         .header("Content-Type", "application/json;charset=utf-8")

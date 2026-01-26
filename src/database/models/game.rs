@@ -7,7 +7,7 @@ pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i32,
     pub coding_handle: String,
-    pub guild_id: i32,
+    pub guild_id: u64,
     pub mode: String,
     pub date: DateTime,
     #[sea_orm(has_many)]

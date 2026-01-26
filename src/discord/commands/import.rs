@@ -52,7 +52,7 @@ pub async fn run<'a>(
                                 let game_players = game.players();
                                 // normal exit string
                                 let mut exit_status = format!(
-                                    "Game `{}` imported to database with {} players.",
+                                    "Game `{}` imported into database with {} players.",
                                     game_model.coding_handle.unwrap(),
                                     game_players.len()
                                 )

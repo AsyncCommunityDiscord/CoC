@@ -28,7 +28,7 @@ pub async fn run<'a>(
         match fetch::fetch_data(game_id).await {
             // if data then parse to game
             Ok(text) => match Game::parser(&text) {
-                Ok(game) => {
+                Ok(game) if game.finished() && game.started() => {
                     // check if game not already in database
                     match GameEntity::find()
                         .filter(game::Column::CodingHandle.contains(game.game_id()))
@@ -76,6 +76,7 @@ pub async fn run<'a>(
                         Err(err) => err.to_string(),
                     }
                 }
+                Ok(_) => "Can not import this game as it's not started or not finished".to_string(),
                 Err(err) => {
                     eprintln!("An error occured: {err:?}");
                     format!("Could not retrieve information from game id `{}`.", game_id)

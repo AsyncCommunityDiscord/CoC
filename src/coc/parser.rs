@@ -22,9 +22,10 @@ impl Player {
 impl Game {
     pub fn parser(json: &str) -> Result<Self, String> {
         if let Ok(game) = serde_json::from_str(json) {
-            game
+            Ok(game)
+        } else {
+            Err("Json was not well formated".to_string())
         }
-        Err("Json was not well formated".to_string())
     }
 
     pub fn as_entity(&self, guild_id: i64) -> GameModel {

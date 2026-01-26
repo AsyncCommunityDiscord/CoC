@@ -76,7 +76,10 @@ pub async fn run<'a>(
                         Err(err) => err.to_string(),
                     }
                 }
-                Err(_) => format!("Could not retrieve information from game id `{}`.", game_id),
+                Err(err) => {
+                    eprintln!("An error occured: {err:?}");
+                    format!("Could not retrieve information from game id `{}`.", game_id)
+                }
             },
             Err(err) => err,
         }

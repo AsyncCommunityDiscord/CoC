@@ -21,10 +21,9 @@ impl Player {
 
 impl Game {
     pub fn parser(json: &str) -> Result<Self, String> {
-        if let Ok(game) = serde_json::from_str(json) {
-            Ok(game)
-        } else {
-            Err("Json was not well formated".to_string())
+        match serde_json::from_str(json) {
+            Ok(game) => Ok(game),
+            Err(err) => Err(err.to_string()),
         }
     }
 
@@ -32,7 +31,7 @@ impl Game {
         GameModel {
             coding_handle: Set(self.game_id()),
             guild_id: Set(guild_id),
-            mode: Set(self.mode()),
+            mode: Set(self.mode().unwrap()),
             date: Set(Utc
                 .timestamp_micros(self.timestamp() as i64)
                 .unwrap()

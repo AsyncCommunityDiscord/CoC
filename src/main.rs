@@ -1,10 +1,14 @@
 use std::process::exit;
+use std::sync::Arc;
 
 use serenity::{Client, all::GatewayIntents};
+
+use crate::worker::Worker;
 
 mod coc;
 mod database;
 mod discord;
+mod worker;
 
 #[tokio::main]
 async fn main() {
@@ -26,13 +30,31 @@ async fn main() {
             exit(4);
         }
 
-        println!("Creating bot...");
-        let connection = db.clone();
-        let mut client = Client::builder(&token, GatewayIntents::non_privileged())
-            .event_handler(discord::commands::CommandImporter { db: connection })
-            .await
-            .expect("Could not create bot");
+        let new_game_url = std::env::var("COC__NEW_GAME_URL").expect("A new game URL was expected");
 
+        // Use an Arc so the worker can be shared between the bot event handler and the background task
+        let worker = Arc::new(Worker::new(db.clone()));
+
+        println!("Creating bot...");
+        let mut client = Client::builder(
+            &token,
+            GatewayIntents::GUILD_MESSAGES.union(GatewayIntents::MESSAGE_CONTENT),
+        )
+        .event_handler(discord::commands::CommandImporter { db: db.clone() })
+        .event_handler(discord::listeners::import::AutoImportGame::new(
+            new_game_url,
+            worker.clone(),
+        ))
+        .await
+        .expect("Could not create bot");
+
+        // spawn the worker background task, cloning the Arc into the task
+        {
+            let worker_handle = worker.clone();
+            tokio::spawn(async move {
+                worker_handle.run().await;
+            });
+        }
         println!("Starting bot...");
         if let Err(err) = client.start().await {
             eprintln!("Could not start client: {err:?}");

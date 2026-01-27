@@ -348,6 +348,7 @@ name = "coc-discord-bot"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "log",
  "reqwest 0.13.1",
  "sea-orm",
  "serde",

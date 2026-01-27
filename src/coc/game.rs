@@ -8,16 +8,16 @@ pub struct Player {
     codingamer_nickname: String,
     codingamer_handle: String,
     codingamer_avatar_id: u64,
-    score: u16,
+    score: Option<u16>,
     duration: u64,
     status: String,
-    test_session_status: String,
-    language_id: String,
+    test_session_status: Option<String>,
+    language_id: Option<String>,
     rank: u16,
     position: u16,
-    solution_shared: bool,
-    test_session_handle: String,
-    submission_id: u64,
+    solution_shared: Option<bool>,
+    test_session_handle: Option<String>,
+    submission_id: Option<u64>,
 }
 
 impl Player {
@@ -29,7 +29,7 @@ impl Player {
         self.codingamer_nickname.clone()
     }
 
-    pub fn score(&self) -> u16 {
+    pub fn score(&self) -> Option<u16> {
         self.score
     }
 
@@ -37,7 +37,7 @@ impl Player {
         self.rank
     }
 
-    pub fn language(&self) -> String {
+    pub fn language(&self) -> Option<String> {
         self.language_id.clone()
     }
 }
@@ -50,10 +50,10 @@ pub struct Game {
     nb_players_max: i32,
     public_handle: String,
     clash_duration_type_id: String,
-    mode: String,
+    mode: Option<String>,
     start_timestamp: u64,
     ms_before_start: i32,
-    ms_before_end: i32,
+    ms_before_end: Option<i32>,
     finished: bool,
     started: bool,
     players: Vec<Player>,
@@ -68,12 +68,20 @@ impl Game {
         self.public_handle.clone()
     }
 
-    pub fn mode(&self) -> String {
+    pub fn mode(&self) -> Option<String> {
         self.mode.clone()
     }
 
     pub fn timestamp(&self) -> u64 {
         self.start_timestamp
+    }
+
+    pub fn finished(&self) -> bool {
+        self.finished
+    }
+
+    pub fn started(&self) -> bool {
+        self.started
     }
 
     pub fn players(self) -> Vec<Player> {

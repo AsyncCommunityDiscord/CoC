@@ -4,12 +4,12 @@ use serde::Deserialize;
 #[serde(rename_all = "camelCase")]
 #[allow(unused)]
 pub struct Player {
-    codingamer_id: i32,
+    codingamer_id: i64,
     codingamer_nickname: String,
     codingamer_handle: String,
-    codingamer_avatar_id: u64,
+    codingamer_avatar_id: Option<i64>,
     score: Option<u16>,
-    duration: u64,
+    duration: i64,
     status: String,
     test_session_status: Option<String>,
     language_id: Option<String>,
@@ -21,12 +21,16 @@ pub struct Player {
 }
 
 impl Player {
-    pub fn player_id(&self) -> i32 {
+    pub fn player_id(&self) -> i64 {
         self.codingamer_id
     }
 
     pub fn nickname(&self) -> String {
         self.codingamer_nickname.clone()
+    }
+
+    pub fn avatar_id(&self) -> Option<i64> {
+        self.codingamer_avatar_id
     }
 
     pub fn score(&self) -> Option<u16> {
@@ -35,6 +39,10 @@ impl Player {
 
     pub fn rank(&self) -> u16 {
         self.rank
+    }
+
+    pub fn duration(&self) -> i64 {
+        self.duration
     }
 
     pub fn language(&self) -> Option<String> {
@@ -52,8 +60,8 @@ pub struct Game {
     clash_duration_type_id: String,
     mode: Option<String>,
     start_timestamp: u64,
-    ms_before_start: i32,
-    ms_before_end: Option<i32>,
+    ms_before_start: i64,
+    ms_before_end: Option<i64>,
     finished: bool,
     started: bool,
     players: Vec<Player>,

@@ -8,6 +8,7 @@ use crate::worker::Worker;
 mod coc;
 mod database;
 mod discord;
+mod utils;
 mod worker;
 
 #[tokio::main]

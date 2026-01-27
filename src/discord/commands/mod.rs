@@ -7,7 +7,11 @@ use serenity::{
     async_trait,
 };
 
+use crate::discord::commands::response::CommandResponse;
+
 mod import;
+mod profile;
+mod response;
 
 pub struct CommandImporter {
     pub db: DatabaseConnection,
@@ -15,6 +19,7 @@ pub struct CommandImporter {
 
 #[async_trait]
 impl EventHandler for CommandImporter {
+    // Commands with string as Ok
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         if let Some(guild_id) = interaction.guild_id() {
             if let Interaction::Command(cmd) = interaction {
@@ -22,14 +27,48 @@ impl EventHandler for CommandImporter {
                     "import" => Some(
                         import::run(&self.db, guild_id.get() as i64, &cmd.data.options()).await,
                     ),
+                    "profile" => Some(
+                        profile::run(&self.db, guild_id.get() as i64, &cmd.data.options()).await,
+                    ),
                     _ => None,
                 };
 
                 if let Some(response) = content {
-                    let data = CreateInteractionResponseMessage::new().content(response);
-                    let builder = CreateInteractionResponse::Message(data);
-                    if let Err(why) = cmd.create_response(&ctx.http, builder).await {
-                        println!("Cannot respond to slash command: {why}");
+                    match response {
+                        Ok(result) => match result {
+                            CommandResponse::String(message) => {
+                                let data = CreateInteractionResponseMessage::new().content(message);
+                                let builder = CreateInteractionResponse::Message(data);
+                                if let Err(why) = cmd.create_response(&ctx.http, builder).await {
+                                    println!("Cannot respond to slash command: {why}");
+                                }
+                            }
+                            CommandResponse::Embed(embed) => {
+                                let data = CreateInteractionResponseMessage::new().embed(embed);
+                                let builder = CreateInteractionResponse::Message(data);
+                                if let Err(why) = cmd.create_response(&ctx.http, builder).await {
+                                    println!("Cannot respond to slash command: {why}");
+                                }
+                            }
+                            #[allow(unused)]
+                            _ => {
+                                eprintln!("Unsupported response!");
+                                let data = CreateInteractionResponseMessage::new()
+                                    .content("Unsupported response");
+                                let builder = CreateInteractionResponse::Message(data);
+                                if let Err(why) = cmd.create_response(&ctx.http, builder).await {
+                                    println!("Cannot respond to slash command: {why}");
+                                }
+                            }
+                        },
+                        Err(err) => {
+                            eprintln!("Command trigger error: {}", err);
+                            let data = CreateInteractionResponseMessage::new().content(err);
+                            let builder = CreateInteractionResponse::Message(data);
+                            if let Err(why) = cmd.create_response(&ctx.http, builder).await {
+                                println!("Cannot respond to slash command: {why}");
+                            }
+                        }
                     }
                 };
             };
@@ -41,7 +80,7 @@ impl EventHandler for CommandImporter {
         for guild in ready.guilds {
             if let Some(err) = guild
                 .id
-                .set_commands(&ctx.http, vec![import::register()])
+                .set_commands(&ctx.http, vec![import::register(), profile::register()])
                 .await
                 .err()
             {

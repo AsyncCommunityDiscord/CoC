@@ -64,7 +64,7 @@ pub async fn import_game(
 
 pub async fn import_player(
     db: &DatabaseConnection,
-    game_id: i32,
+    game_id: i64,
     guild_id: i64,
     player: Player,
 ) -> Result<(), String> {
@@ -118,6 +118,7 @@ pub async fn import_player(
                         rank: Set(player.rank()),
                         score: Set(player.score().unwrap()),
                         language: Set(player.language().unwrap()),
+                        duration: Set(player.duration()),
                         ..Default::default()
                     };
                     // insert it in database

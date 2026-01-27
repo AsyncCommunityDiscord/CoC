@@ -5,12 +5,13 @@ use serenity::all::{
 
 use crate::coc::importer::import_game;
 use crate::coc::{fetch, game::Game};
+use crate::discord::commands::response::CommandResponse;
 
 pub async fn run<'a>(
     db: &DatabaseConnection,
     guild_id: i64,
     options: &[ResolvedOption<'a>],
-) -> String {
+) -> Result<CommandResponse, String> {
     // get game_id from options
     if let Some(ResolvedOption {
         value: ResolvedValue::String(game_id),
@@ -24,20 +25,25 @@ pub async fn run<'a>(
                 Ok(game) if game.finished() && game.started() => {
                     // check if game not already in database
                     match import_game(db, guild_id, game).await {
-                        Ok(ok) => ok,
-                        Err(err) => err,
+                        Ok(ok) => Ok(CommandResponse::String(ok)),
+                        Err(err) => Err(err),
                     }
                 }
-                Ok(_) => "Can not import this game as it's not started or not finished".to_string(),
+                Ok(_) => {
+                    Err("Can not import this game as it's not started or not finished".to_string())
+                }
                 Err(err) => {
                     eprintln!("An error occured: {err:?}");
-                    format!("Could not retrieve information from game id `{}`.", game_id)
+                    Err(format!(
+                        "Could not retrieve information from game id `{}`.",
+                        game_id
+                    ))
                 }
             },
-            Err(err) => err,
+            Err(err) => Err(err),
         }
     } else {
-        "Wrong input".to_string()
+        Err("Wrong input".to_string())
     }
 }
 

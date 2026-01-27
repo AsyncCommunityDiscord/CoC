@@ -59,7 +59,7 @@ pub async fn run<'a>(
     guild_id: i64,
     options: &[ResolvedOption<'a>],
 ) -> Result<CommandResponse, String> {
-    // get game_id from options
+    // get profile_name from options
     if let Some(ResolvedOption {
         value: ResolvedValue::String(profile_name),
         ..

@@ -19,10 +19,32 @@ pub struct CommandImporter {
 
 #[async_trait]
 impl EventHandler for CommandImporter {
-    // Commands with string as Ok
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         if let Some(guild_id) = interaction.guild_id() {
-            if let Interaction::Command(cmd) = interaction {
+            if let Interaction::Autocomplete(cmd) = interaction {
+                let content = match cmd.data.name.as_str() {
+                    "profile" => Some(
+                        profile::autocomplete(
+                            &self.db,
+                            guild_id.get() as i64,
+                            cmd.data.autocomplete(),
+                        )
+                        .await,
+                    ),
+                    _ => None,
+                };
+                if let Some(response) = content {
+                    if let Err(why) = cmd
+                        .create_response(
+                            &ctx.http,
+                            CreateInteractionResponse::Autocomplete(response),
+                        )
+                        .await
+                    {
+                        println!("Cannot respond to slash command: {why}");
+                    }
+                }
+            } else if let Interaction::Command(cmd) = interaction {
                 let content = match cmd.data.name.as_str() {
                     "import" => Some(
                         import::run(&self.db, guild_id.get() as i64, &cmd.data.options()).await,

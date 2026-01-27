@@ -2,11 +2,11 @@ use sea_orm::prelude::Decimal;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ColumnTrait, DatabaseConnection, EntityTrait, ExprTrait, FromQueryResult, QueryFilter,
-    QuerySelect,
+    QueryOrder, QuerySelect,
 };
 use serenity::all::{
-    CommandOptionType, CreateCommand, CreateCommandOption, CreateEmbed, ResolvedOption,
-    ResolvedValue,
+    AutocompleteOption, CommandOptionType, CreateAutocompleteResponse, CreateCommand,
+    CreateCommandOption, CreateEmbed, ResolvedOption, ResolvedValue,
 };
 
 use crate::database::models::{participation, participation::Entity as ParticipationEntity};
@@ -22,6 +22,36 @@ struct ProfileData {
     score: Decimal,
     duration: Decimal,
     victories: i64,
+}
+
+pub async fn autocomplete<'a>(
+    db: &DatabaseConnection,
+    guild_id: i64,
+    options: Option<AutocompleteOption<'a>>,
+) -> CreateAutocompleteResponse {
+    let mut autocomplete_response = CreateAutocompleteResponse::new();
+    let profile_name = options.map(|f| f.value).unwrap_or(&"");
+
+    match PlayerEntity::find()
+        .filter(
+            player::Column::GuildId
+                .eq(guild_id)
+                .and(player::Column::LastKnownNickname.starts_with(profile_name)),
+        )
+        .order_by_asc(player::Column::LastKnownNickname)
+        .limit(20)
+        .all(db)
+        .await
+    {
+        Ok(players) => {
+            for player in players {
+                let name = player.last_known_nickname;
+                autocomplete_response = autocomplete_response.add_string_choice(name.clone(), name);
+            }
+        }
+        Err(err) => eprintln!("{:?}", err),
+    }
+    autocomplete_response
 }
 
 pub async fn run<'a>(
@@ -109,6 +139,7 @@ pub fn register() -> CreateCommand {
                 "name",
                 "name of the player to inspect",
             )
+            .set_autocomplete(true)
             .required(true),
         )
         .description("Command to check profile of a user")

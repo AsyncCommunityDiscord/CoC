@@ -11,6 +11,7 @@ use serenity::{
 
 use crate::discord::commands::response::CommandResponse;
 
+mod bulk;
 mod import;
 mod leaderboard;
 mod profile;
@@ -49,6 +50,7 @@ impl EventHandler for CommandImporter {
                 }
             } else if let Interaction::Command(cmd) = interaction {
                 let content = match cmd.data.name.as_str() {
+                    "bulk" => Some(bulk::run(&self.db, guild_id.get() as i64).await),
                     "import" => Some(
                         import::run(&self.db, guild_id.get() as i64, &cmd.data.options()).await,
                     ),
@@ -120,6 +122,7 @@ impl EventHandler for CommandImporter {
                 .set_commands(
                     &ctx.http,
                     vec![
+                        bulk::register(),
                         import::register(),
                         leaderboard::register(),
                         profile::register(),

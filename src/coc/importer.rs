@@ -116,8 +116,8 @@ pub async fn import_player(
                         game_id: Set(game_id),
                         player_id: Set(model.id.unwrap()),
                         rank: Set(player.rank()),
-                        score: Set(player.score().unwrap()),
-                        language: Set(player.language().unwrap()),
+                        score: Set(player.score().unwrap_or(0)),
+                        language: Set(player.language()),
                         duration: Set(player.duration()),
                         ..Default::default()
                     };

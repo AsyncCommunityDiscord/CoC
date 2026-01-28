@@ -16,7 +16,7 @@ pub struct Model {
     pub rank: u16,
     pub score: u16,
     pub duration: i64,
-    pub language: String,
+    pub language: Option<String>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

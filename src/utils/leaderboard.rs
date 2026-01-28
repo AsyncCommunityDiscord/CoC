@@ -22,12 +22,12 @@ const TEXT_COLOR: [u8; 4] = [255, 255, 255, 255];
 pub struct LeaderboardEntry {
     pub rank: u32,
     pub name: String,
-    pub victories: u32,
+    pub victories: i64,
     pub avatar: Option<DynamicImage>,
 }
 
 impl LeaderboardEntry {
-    pub fn new(rank: u32, name: impl Into<String>, victories: u32, _score: Decimal) -> Self {
+    pub fn new(rank: u32, name: impl Into<String>, victories: i64, _score: Decimal) -> Self {
         LeaderboardEntry {
             rank,
             name: name.into(),
@@ -187,14 +187,14 @@ pub fn render_leaderboard(entries: Vec<LeaderboardEntry>) -> Result<DynamicImage
 
         // draw rank or medal
         let rank_x = 30;
-        let rank_y = y + (ROW_HEIGHT / 2) - 20;
+        let rank_y = y + (ROW_HEIGHT / 2) - 15;
         match entry.rank {
             1 => {
                 imageops::overlay(
                     &mut img,
                     &medal_gold,
                     (rank_x - 15) as i64,
-                    (rank_y - 10) as i64,
+                    (rank_y - 15) as i64,
                 );
             }
             2 => {
@@ -202,7 +202,7 @@ pub fn render_leaderboard(entries: Vec<LeaderboardEntry>) -> Result<DynamicImage
                     &mut img,
                     &medal_silver,
                     (rank_x - 15) as i64,
-                    (rank_y - 10) as i64,
+                    (rank_y - 15) as i64,
                 );
             }
             3 => {
@@ -210,11 +210,11 @@ pub fn render_leaderboard(entries: Vec<LeaderboardEntry>) -> Result<DynamicImage
                     &mut img,
                     &medal_bronze,
                     (rank_x - 15) as i64,
-                    (rank_y - 10) as i64,
+                    (rank_y - 15) as i64,
                 );
             }
             _ => {
-                let rscale = PxScale::from(24.0);
+                let rscale = PxScale::from(30.0);
                 draw_text_mut(
                     &mut img,
                     Rgba(TEXT_COLOR),

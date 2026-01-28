@@ -19,11 +19,9 @@ pub async fn fetch_data(handle: &str) -> Result<String, String> {
 }
 
 pub async fn fetch_avatar(id: i64) -> Option<DynamicImage> {
+    let api_url: String = std::env::var("COC__API_AVATAR_URL").expect("An API URL was expected");
     match Client::new()
-        .get(format!(
-            "https://static.codingame.com/servlet/fileservlet?id={}&format=profile_avatar",
-            id
-        ))
+        .get(api_url.replace("{}", &id.to_string()))
         .send()
         .await
     {

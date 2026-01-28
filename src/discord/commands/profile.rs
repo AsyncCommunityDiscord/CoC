@@ -91,15 +91,16 @@ pub async fn run<'a>(
                     match query.into_model::<ProfileData>().one(db).await {
                         Ok(result) => match result {
                             Some(participation) => {
+                                let api_url: String = std::env::var("COC__API_AVATAR_URL")
+                                    .expect("An API URL was expected");
                                 let embed = CreateEmbed::new()
                                     .title(format!("{}'s profile", player.last_known_nickname))
-                                    .thumbnail(format!("https://static.codingame.com/servlet/fileservlet?id={}&format=profile_avatar", player.last_known_avatar.unwrap_or(0)))
+                                    .thumbnail(api_url.replace(
+                                        "{}",
+                                        &player.last_known_avatar.unwrap_or(0).to_string(),
+                                    ))
                                     .field("Games", participation.games.to_string(), true)
-                                    .field(
-                                        "Victories",
-                                        participation.victories.to_string(),
-                                        true,
-                                    )
+                                    .field("Victories", participation.victories.to_string(), true)
                                     .field(
                                         "Average rank",
                                         participation.rank.ceil().to_string(),

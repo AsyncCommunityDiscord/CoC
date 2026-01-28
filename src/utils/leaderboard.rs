@@ -4,7 +4,6 @@ use ab_glyph::{FontArc, PxScale};
 use image::{self, DynamicImage, ImageBuffer, Rgba, RgbaImage, imageops};
 use imageproc::drawing::{draw_filled_rect_mut, draw_text_mut};
 use imageproc::rect::Rect;
-use sea_orm::prelude::Decimal;
 
 /// Visual layout constants
 const WIDTH: u32 = 800;
@@ -27,7 +26,7 @@ pub struct LeaderboardEntry {
 }
 
 impl LeaderboardEntry {
-    pub fn new(rank: u32, name: impl Into<String>, victories: i64, _score: Decimal) -> Self {
+    pub fn new(rank: u32, name: impl Into<String>, victories: i64) -> Self {
         LeaderboardEntry {
             rank,
             name: name.into(),

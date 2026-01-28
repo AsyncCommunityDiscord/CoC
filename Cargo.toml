@@ -3,16 +3,14 @@ name = "coc-discord-bot"
 version = "0.1.0"
 edition = "2024"
 
-[profile.dev]
-opt-level = 1
-
-[profile.dev.package."*"]
-opt-level = 3
-
 [dependencies]
+ab_glyph = "0.2.32"
 chrono = "0.4.43"
+image = "0.25.9"
+imageproc = "0.26.0"
 log = "0.4.29"
 reqwest = "0.13.1"
+rusttype = "0.9.3"
 sea-orm = { version = "2.0.0-rc", features = [ "sqlx-postgres", "runtime-tokio-rustls", "macros" ] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"

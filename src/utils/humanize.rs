@@ -6,7 +6,7 @@ pub fn duration(millis: Decimal) -> String {
             let seconds = (time / 1000.0).round();
             if seconds > 60.0 {
                 format!(
-                    "{}' {}''",
+                    "{}' {:02}''",
                     (seconds / 60.0).round(),
                     (seconds % 60.0).round()
                 )

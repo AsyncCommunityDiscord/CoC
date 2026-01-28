@@ -1,8 +1,10 @@
+use std::io::Cursor;
+
 use sea_orm::DatabaseConnection;
 use serenity::{
     all::{
-        Context, CreateInteractionResponse, CreateInteractionResponseMessage, EventHandler,
-        Interaction, Ready,
+        Context, CreateAttachment, CreateInteractionResponse, CreateInteractionResponseMessage,
+        EventHandler, Interaction, Ready,
     },
     async_trait,
 };
@@ -10,6 +12,7 @@ use serenity::{
 use crate::discord::commands::response::CommandResponse;
 
 mod import;
+mod leaderboard;
 mod profile;
 mod response;
 
@@ -49,6 +52,10 @@ impl EventHandler for CommandImporter {
                     "import" => Some(
                         import::run(&self.db, guild_id.get() as i64, &cmd.data.options()).await,
                     ),
+                    "leaderboard" => Some(
+                        leaderboard::run(&self.db, guild_id.get() as i64, &cmd.data.options())
+                            .await,
+                    ),
                     "profile" => Some(
                         profile::run(&self.db, guild_id.get() as i64, &cmd.data.options()).await,
                     ),
@@ -57,32 +64,40 @@ impl EventHandler for CommandImporter {
 
                 if let Some(response) = content {
                     match response {
-                        Ok(result) => match result {
-                            CommandResponse::String(message) => {
-                                let data = CreateInteractionResponseMessage::new().content(message);
-                                let builder = CreateInteractionResponse::Message(data);
-                                if let Err(why) = cmd.create_response(&ctx.http, builder).await {
-                                    println!("Cannot respond to slash command: {why}");
+                        Ok(result) => {
+                            let data = match result {
+                                CommandResponse::String(message) => {
+                                    CreateInteractionResponseMessage::new().content(message)
                                 }
-                            }
-                            CommandResponse::Embed(embed) => {
-                                let data = CreateInteractionResponseMessage::new().embed(embed);
-                                let builder = CreateInteractionResponse::Message(data);
-                                if let Err(why) = cmd.create_response(&ctx.http, builder).await {
-                                    println!("Cannot respond to slash command: {why}");
+                                CommandResponse::Embed(embed) => {
+                                    CreateInteractionResponseMessage::new().embed(embed)
                                 }
-                            }
-                            #[allow(unused)]
-                            _ => {
-                                eprintln!("Unsupported response!");
-                                let data = CreateInteractionResponseMessage::new()
-                                    .content("Unsupported response");
-                                let builder = CreateInteractionResponse::Message(data);
-                                if let Err(why) = cmd.create_response(&ctx.http, builder).await {
-                                    println!("Cannot respond to slash command: {why}");
+                                CommandResponse::Image(image) => {
+                                    let mut bytes: Vec<u8> = Vec::new();
+                                    if let Err(err) = image.write_to(
+                                        &mut Cursor::new(&mut bytes),
+                                        image::ImageFormat::Png,
+                                    ) {
+                                        eprintln!("Could not create image for leaderboard: {err}");
+                                        CreateInteractionResponseMessage::new()
+                                            .content("Could not create image for leaderboard.")
+                                    } else {
+                                        CreateInteractionResponseMessage::new()
+                                            .add_file(CreateAttachment::bytes(bytes, "image.png"))
+                                    }
                                 }
+                                #[allow(unused)]
+                                _ => {
+                                    eprintln!("Unsupported response!");
+                                    CreateInteractionResponseMessage::new()
+                                        .content("Unsupported response")
+                                }
+                            };
+                            let builder = CreateInteractionResponse::Message(data);
+                            if let Err(why) = cmd.create_response(&ctx.http, builder).await {
+                                println!("Cannot respond to slash command: {why}");
                             }
-                        },
+                        }
                         Err(err) => {
                             eprintln!("Command trigger error: {}", err);
                             let data = CreateInteractionResponseMessage::new().content(err);
@@ -102,7 +117,14 @@ impl EventHandler for CommandImporter {
         for guild in ready.guilds {
             if let Some(err) = guild
                 .id
-                .set_commands(&ctx.http, vec![import::register(), profile::register()])
+                .set_commands(
+                    &ctx.http,
+                    vec![
+                        import::register(),
+                        leaderboard::register(),
+                        profile::register(),
+                    ],
+                )
                 .await
                 .err()
             {

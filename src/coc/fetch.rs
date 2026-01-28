@@ -34,7 +34,13 @@ pub async fn fetch_avatar(id: i64) -> Option<DynamicImage> {
                 eprintln!("Error while getting data from avatar: {err}");
                 None
             }
-            Ok(bytes) => Some(image::load_from_memory(&bytes).unwrap()),
+            Ok(bytes) => match image::load_from_memory(&bytes) {
+                Ok(image) => Some(image),
+                Err(err) => {
+                    eprintln!("Generating avatar from memory: {err}");
+                    None
+                }
+            },
         },
     }
 }

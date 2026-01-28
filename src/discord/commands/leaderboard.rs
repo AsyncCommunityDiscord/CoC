@@ -68,8 +68,10 @@ pub async fn run<'a>(
                 entries.push(entry);
                 rank += 1;
             }
-            let image = render_leaderboard(entries);
-            Ok(CommandResponse::Image(image.unwrap()))
+            match render_leaderboard(entries) {
+                Ok(image) => Ok(CommandResponse::Image(image)),
+                Err(err) => Err(err.to_string()),
+            }
         }
     }
 }

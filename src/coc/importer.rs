@@ -24,37 +24,39 @@ pub async fn import_game(
         Ok(result) => match result {
             None => {
                 // game not in database generate entity
-                let mut game_model = game.as_entity(guild_id);
+                let game_entity = game.as_entity(guild_id);
                 // insert in database
-                game_model = GameEntity::insert(game_model)
+                match GameEntity::insert(game_entity)
                     .exec_with_returning(db)
                     .await
-                    .ok()
-                    .unwrap() // should be checked
-                    .into();
-                let game_id = game_model.id.unwrap();
-                // retrieve players
-                let game_players = game.players();
-                // normal exit string
-                let mut exit_status = Ok(format!(
-                    "Game `{}` imported into database with {} players.",
-                    game_model.coding_handle.unwrap(),
-                    game_players.len()
-                )
-                .to_string());
-                // for each player import it to database
-                for player in game_players {
-                    match import_player(db, game_id, guild_id, player).await {
-                        Ok(_) => {}
-                        Err(err) => {
-                            // break loop on error
-                            exit_status = Err(err);
-                            break;
+                {
+                    Ok(game_model) => {
+                        let game_id = game_model.id;
+                        // retrieve players
+                        let game_players = game.players();
+                        // normal exit string
+                        let mut exit_status = Ok(format!(
+                            "Game `{}` imported into database with {} players.",
+                            game_model.coding_handle,
+                            game_players.len()
+                        )
+                        .to_string());
+                        // for each player import it to database
+                        for player in game_players {
+                            match import_player(db, game_id, guild_id, player).await {
+                                Ok(_) => {}
+                                Err(err) => {
+                                    // break loop on error
+                                    exit_status = Err(err);
+                                    break;
+                                }
+                            }
                         }
+                        // return exit string
+                        exit_status
                     }
+                    Err(err) => Err(err.to_string()),
                 }
-                // return exit string
-                exit_status
             }
             Some(_) => Ok("Already in database".to_string()),
         },

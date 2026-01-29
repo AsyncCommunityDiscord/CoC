@@ -13,6 +13,7 @@ pub struct Player {
     status: String,
     test_session_status: Option<String>,
     language_id: Option<String>,
+    criterion: Option<i64>,
     rank: u16,
     position: u16,
     solution_shared: Option<bool>,

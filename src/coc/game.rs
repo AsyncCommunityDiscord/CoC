@@ -38,6 +38,10 @@ impl Player {
         self.score
     }
 
+    pub fn criterion(&self) -> Option<i64> {
+        self.criterion
+    }
+
     pub fn rank(&self) -> u16 {
         self.rank
     }
@@ -93,9 +97,9 @@ impl Game {
         self.started
     }
 
-    pub fn players(self) -> Vec<Player> {
+    pub fn players(&self) -> Vec<&Player> {
         let mut players = vec![];
-        for player in self.players {
+        for player in &self.players {
             players.push(player);
         }
         players

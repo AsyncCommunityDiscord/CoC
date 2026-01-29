@@ -20,3 +20,12 @@ pub fn duration(millis: Decimal) -> String {
         }
     }
 }
+
+pub fn duration_millis(millis: i64) -> String {
+    let seconds = millis / 1000;
+    if seconds > 60 {
+        format!("{}m {:02}s", seconds / 60, seconds % 60)
+    } else {
+        format!("{:02}s", seconds)
+    }
+}

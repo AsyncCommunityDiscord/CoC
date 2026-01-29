@@ -5,6 +5,9 @@ use image::{self, DynamicImage, ImageBuffer, Rgba, RgbaImage, imageops};
 use imageproc::drawing::{draw_filled_rect_mut, draw_text_mut};
 use imageproc::rect::Rect;
 
+use crate::coc::fetch;
+use crate::utils::humanize;
+
 /// Visual layout constants
 const WIDTH: u32 = 800;
 const ROW_HEIGHT: i32 = 90;
@@ -17,21 +20,57 @@ const ROW_EVEN_COLOR: [u8; 4] = [35, 35, 35, 255];
 const ROW_ODD_COLOR: [u8; 4] = [45, 45, 45, 255];
 const TEXT_COLOR: [u8; 4] = [255, 255, 255, 255];
 
+#[derive(PartialEq)]
+pub enum LeaderboardMode {
+    Victories,
+    Fastest,
+    Shortest,
+    Reverse,
+}
+
 /// A single leaderboard row entry.
 pub struct LeaderboardEntry {
     pub rank: u32,
     pub name: String,
-    pub victories: i64,
+    data: LeaderboardEntryData,
     pub avatar: Option<DynamicImage>,
 }
 
+pub enum LeaderboardEntryData {
+    Victory(i64),
+    Fastest(i64, i64),
+    Shortest(i64, i64, i64),
+    Reverse(i64, i64),
+}
+
+async fn get_avatar(id: Option<i64>) -> Option<DynamicImage> {
+    match id.map(async |id| fetch::fetch_avatar(id).await) {
+        None => None,
+        Some(fetch) => fetch.await,
+    }
+}
+
 impl LeaderboardEntry {
-    pub fn new(rank: u32, name: impl Into<String>, victories: i64) -> Self {
+    pub async fn new(
+        rank: u32,
+        name: String,
+        avatar: Option<i64>,
+        data: LeaderboardEntryData,
+    ) -> Self {
         LeaderboardEntry {
             rank,
-            name: name.into(),
-            victories,
-            avatar: None,
+            name: name,
+            data: data,
+            avatar: get_avatar(avatar).await,
+        }
+    }
+
+    pub async fn victories(rank: u32, name: String, avatar: Option<i64>, victories: i64) -> Self {
+        LeaderboardEntry {
+            rank,
+            name: name,
+            data: LeaderboardEntryData::Victory(victories),
+            avatar: get_avatar(avatar).await,
         }
     }
 }
@@ -99,7 +138,10 @@ fn apply_circular_mask_aa(img: &mut RgbaImage) {
     }
 }
 
-pub fn render_leaderboard(entries: Vec<LeaderboardEntry>) -> Result<DynamicImage, Box<dyn Error>> {
+pub fn render_leaderboard(
+    mode: LeaderboardMode,
+    entries: Vec<LeaderboardEntry>,
+) -> Result<DynamicImage, Box<dyn Error + Send + Sync + 'static>> {
     // compute total height
     let rows = entries.len() as i32;
     let height = HEADER_HEIGHT + rows * ROW_HEIGHT;
@@ -139,15 +181,67 @@ pub fn render_leaderboard(entries: Vec<LeaderboardEntry>) -> Result<DynamicImage
         &font,
         "Pseudo",
     );
-    draw_text_mut(
-        &mut img,
-        Rgba(TEXT_COLOR),
-        680,
-        col_y,
-        label_scale,
-        &font,
-        "Victories",
-    );
+
+    match mode {
+        LeaderboardMode::Victories => draw_text_mut(
+            &mut img,
+            Rgba(TEXT_COLOR),
+            680,
+            col_y,
+            label_scale,
+            &font,
+            "Victories",
+        ),
+        LeaderboardMode::Fastest | LeaderboardMode::Reverse => {
+            draw_text_mut(
+                &mut img,
+                Rgba(TEXT_COLOR),
+                550,
+                col_y,
+                label_scale,
+                &font,
+                "Score",
+            );
+            draw_text_mut(
+                &mut img,
+                Rgba(TEXT_COLOR),
+                680,
+                col_y,
+                label_scale,
+                &font,
+                "Duration",
+            );
+        }
+        LeaderboardMode::Shortest => {
+            draw_text_mut(
+                &mut img,
+                Rgba(TEXT_COLOR),
+                420,
+                col_y,
+                label_scale,
+                &font,
+                "Score",
+            );
+            draw_text_mut(
+                &mut img,
+                Rgba(TEXT_COLOR),
+                540,
+                col_y,
+                label_scale,
+                &font,
+                "Criterion",
+            );
+            draw_text_mut(
+                &mut img,
+                Rgba(TEXT_COLOR),
+                680,
+                col_y,
+                label_scale,
+                &font,
+                "Duration",
+            );
+        }
+    };
 
     // preload medal icons embedded
     let medal_gold = image::load_from_memory(include_bytes!(concat!(
@@ -269,17 +363,70 @@ pub fn render_leaderboard(entries: Vec<LeaderboardEntry>) -> Result<DynamicImage
         );
 
         // draw victories
-        let vic_x = 680;
         let vic_scale = PxScale::from(30.0);
-        draw_text_mut(
-            &mut img,
-            Rgba(TEXT_COLOR),
-            vic_x,
-            name_y,
-            vic_scale,
-            &font,
-            &entry.victories.to_string(),
-        );
+        match entry.data {
+            LeaderboardEntryData::Victory(victories) => {
+                draw_text_mut(
+                    &mut img,
+                    Rgba(TEXT_COLOR),
+                    680,
+                    name_y,
+                    vic_scale,
+                    &font,
+                    &victories.to_string(),
+                );
+            }
+            LeaderboardEntryData::Fastest(score, duration)
+            | LeaderboardEntryData::Reverse(score, duration) => {
+                draw_text_mut(
+                    &mut img,
+                    Rgba(TEXT_COLOR),
+                    550,
+                    name_y,
+                    vic_scale,
+                    &font,
+                    &score.to_string(),
+                );
+                draw_text_mut(
+                    &mut img,
+                    Rgba(TEXT_COLOR),
+                    680,
+                    name_y,
+                    vic_scale,
+                    &font,
+                    &humanize::duration_millis(duration),
+                );
+            }
+            LeaderboardEntryData::Shortest(score, criterion, duration) => {
+                draw_text_mut(
+                    &mut img,
+                    Rgba(TEXT_COLOR),
+                    420,
+                    name_y,
+                    vic_scale,
+                    &font,
+                    &score.to_string(),
+                );
+                draw_text_mut(
+                    &mut img,
+                    Rgba(TEXT_COLOR),
+                    540,
+                    name_y,
+                    vic_scale,
+                    &font,
+                    &criterion.to_string(),
+                );
+                draw_text_mut(
+                    &mut img,
+                    Rgba(TEXT_COLOR),
+                    680,
+                    name_y,
+                    vic_scale,
+                    &font,
+                    &humanize::duration_millis(duration),
+                );
+            }
+        }
     }
 
     Ok(DynamicImage::ImageRgba8(img))

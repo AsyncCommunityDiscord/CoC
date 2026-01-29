@@ -9,8 +9,8 @@ use crate::database::models::participation::Entity as ParticipationEntity;
 use crate::database::models::{game, game::Entity as GameEntity};
 use crate::database::models::{player, player::Entity as PlayerEntity};
 
+use crate::utils::leaderboard::LeaderboardMode;
 use crate::{
-    coc::fetch,
     discord::commands::response::CommandResponse,
     utils::leaderboard::{LeaderboardEntry, render_leaderboard},
 };
@@ -60,15 +60,17 @@ pub async fn run<'a>(
             let mut entries: Vec<LeaderboardEntry> = vec![];
             let mut rank = 1;
             for player in players {
-                let mut entry =
-                    LeaderboardEntry::new(rank, player.nickname.to_string(), player.victories);
-                if let Some(avatar) = player.avatar {
-                    entry.avatar = fetch::fetch_avatar(avatar).await;
-                }
+                let entry = LeaderboardEntry::victories(
+                    rank,
+                    player.nickname.to_string(),
+                    player.avatar,
+                    player.victories,
+                )
+                .await;
                 entries.push(entry);
                 rank += 1;
             }
-            match render_leaderboard(entries) {
+            match render_leaderboard(LeaderboardMode::Victories, entries) {
                 Ok(image) => Ok(CommandResponse::Image(image)),
                 Err(err) => Err(err.to_string()),
             }

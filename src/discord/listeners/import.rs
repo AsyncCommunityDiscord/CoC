@@ -21,11 +21,15 @@ impl AutoImportGame {
 impl EventHandler for AutoImportGame {
     async fn message(&self, _ctx: Context, message: Message) {
         if let Some(guild_id) = message.guild_id {
-            let content = message.content;
+            let content = message.content.clone();
             // check if content start with base url
             if let Some(game_id) = content.strip_prefix(&self.base_url) {
                 let mut lock = self.worker.elements.lock().await;
-                lock.push(Element::new(guild_id.get() as i64, game_id.to_string()));
+                lock.push(Element::new(
+                    guild_id.get() as i64,
+                    message,
+                    game_id.to_string(),
+                ));
                 drop(lock);
                 println!("{} in {}", game_id, guild_id);
             }

@@ -68,7 +68,7 @@ pub async fn import_player(
     db: &DatabaseConnection,
     game_id: i64,
     guild_id: i64,
-    player: Player,
+    player: &Player,
 ) -> Result<(), String> {
     // Get existing model
     match PlayerEntity::find()

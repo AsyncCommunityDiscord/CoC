@@ -52,8 +52,9 @@ async fn main() {
         // spawn the worker background task, cloning the Arc into the task
         {
             let worker_handle = worker.clone();
+            let client_ref = client.http.clone();
             tokio::spawn(async move {
-                worker_handle.run().await;
+                worker_handle.run(client_ref).await;
             });
         }
         println!("Starting bot...");

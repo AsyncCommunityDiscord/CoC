@@ -94,25 +94,25 @@ pub async fn run<'a>(
                                 let api_url: String = std::env::var("COC__API_AVATAR_URL")
                                     .expect("An API URL was expected");
                                 let embed = CreateEmbed::new()
-                                    .title(format!("{}'s profile", player.last_known_nickname))
+                                    .title(format!("Profil de {}", player.last_known_nickname))
                                     .thumbnail(api_url.replace(
                                         "{}",
                                         &player.last_known_avatar.unwrap_or(0).to_string(),
                                     ))
-                                    .field("Games", participation.games.to_string(), true)
-                                    .field("Victories", participation.victories.to_string(), true)
+                                    .field("Parties", participation.games.to_string(), true)
+                                    .field("Victoires", participation.victories.to_string(), true)
                                     .field(
-                                        "Average rank",
+                                        "Rang moyen",
                                         participation.rank.ceil().to_string(),
                                         false,
                                     )
                                     .field(
-                                        "Average score",
+                                        "Score moyen",
                                         participation.score.round().to_string(),
                                         true,
                                     )
                                     .field(
-                                        "Average duration",
+                                        "Duration moyenne",
                                         humanize::duration(participation.duration),
                                         true,
                                     );
@@ -123,7 +123,7 @@ pub async fn run<'a>(
                         Err(err) => Err(err.to_string()),
                     }
                 }
-                None => Err("No player has this name.".to_string()),
+                None => Err("Aucun joueur n'a ce nom.".to_string()),
             },
             Err(err) => Err(err.to_string()),
         }
@@ -143,5 +143,5 @@ pub fn register() -> CreateCommand {
             .set_autocomplete(true)
             .required(true),
         )
-        .description("Command to check profile of a user")
+        .description("Command to check profile of a player")
 }

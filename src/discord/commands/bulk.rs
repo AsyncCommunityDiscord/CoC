@@ -58,6 +58,6 @@ pub async fn run<'a>(db: &DatabaseConnection, guild_id: i64) -> Result<CommandRe
 
 pub fn register() -> CreateCommand {
     CreateCommand::new("bulk")
-        .default_member_permissions(Permissions::ADD_REACTIONS)
+        .default_member_permissions(Permissions::ADMINISTRATOR)
         .description("Command to import games in database")
 }

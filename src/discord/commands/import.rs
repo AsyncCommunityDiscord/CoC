@@ -29,13 +29,11 @@ pub async fn run<'a>(
                         Err(err) => Err(err),
                     }
                 }
-                Ok(_) => {
-                    Err("Can not import this game as it's not started or not finished".to_string())
-                }
+                Ok(_) => Err("Impossible d'importer une partie en cours ou non finie.".to_string()),
                 Err(err) => {
                     eprintln!("An error occured: {err:?}");
                     Err(format!(
-                        "Could not retrieve information from game id `{}`.",
+                        "Impossible de récupérer les informations de la partie `{}`.",
                         game_id
                     ))
                 }
@@ -43,7 +41,7 @@ pub async fn run<'a>(
             Err(err) => Err(err),
         }
     } else {
-        Err("Wrong input".to_string())
+        Err("Erreur dans les paramètres.".to_string())
     }
 }
 
@@ -52,10 +50,10 @@ pub fn register() -> CreateCommand {
         .add_option(
             CreateCommandOption::new(
                 CommandOptionType::String,
-                "game",
-                "id of the game to import",
+                "identifiant",
+                "identifiant de la partie à importer",
             )
             .required(true),
         )
-        .description("Command to import a game in database")
+        .description("Commande pour importer une partie dans la base de données")
 }

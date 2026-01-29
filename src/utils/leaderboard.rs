@@ -170,7 +170,7 @@ pub fn render_leaderboard(
         col_y,
         label_scale,
         &font,
-        "Rank",
+        "Rang",
     );
     draw_text_mut(
         &mut img,
@@ -190,38 +190,9 @@ pub fn render_leaderboard(
             col_y,
             label_scale,
             &font,
-            "Victories",
+            "Victoires",
         ),
         LeaderboardMode::Fastest | LeaderboardMode::Reverse => {
-            draw_text_mut(
-                &mut img,
-                Rgba(TEXT_COLOR),
-                550,
-                col_y,
-                label_scale,
-                &font,
-                "Score",
-            );
-            draw_text_mut(
-                &mut img,
-                Rgba(TEXT_COLOR),
-                680,
-                col_y,
-                label_scale,
-                &font,
-                "Duration",
-            );
-        }
-        LeaderboardMode::Shortest => {
-            draw_text_mut(
-                &mut img,
-                Rgba(TEXT_COLOR),
-                420,
-                col_y,
-                label_scale,
-                &font,
-                "Score",
-            );
             draw_text_mut(
                 &mut img,
                 Rgba(TEXT_COLOR),
@@ -229,7 +200,7 @@ pub fn render_leaderboard(
                 col_y,
                 label_scale,
                 &font,
-                "Criterion",
+                "Score",
             );
             draw_text_mut(
                 &mut img,
@@ -238,7 +209,36 @@ pub fn render_leaderboard(
                 col_y,
                 label_scale,
                 &font,
-                "Duration",
+                "Durée",
+            );
+        }
+        LeaderboardMode::Shortest => {
+            draw_text_mut(
+                &mut img,
+                Rgba(TEXT_COLOR),
+                410,
+                col_y,
+                label_scale,
+                &font,
+                "Score",
+            );
+            draw_text_mut(
+                &mut img,
+                Rgba(TEXT_COLOR),
+                530,
+                col_y,
+                label_scale,
+                &font,
+                "Octets",
+            );
+            draw_text_mut(
+                &mut img,
+                Rgba(TEXT_COLOR),
+                680,
+                col_y,
+                label_scale,
+                &font,
+                "Durée",
             );
         }
     };

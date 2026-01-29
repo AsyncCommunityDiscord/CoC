@@ -81,15 +81,11 @@ pub async fn run<'a>(
 pub fn register() -> CreateCommand {
     CreateCommand::new("leaderboard")
         .add_option(
-            CreateCommandOption::new(
-                CommandOptionType::String,
-                "mode",
-                "mode used for leaderboard",
-            )
-            .add_string_choice("All (default)", "all")
-            .add_string_choice("Fastest", "FASTEST")
-            .add_string_choice("Shortest", "SHORTEST")
-            .add_string_choice("Reverse", "REVERSE"),
+            CreateCommandOption::new(CommandOptionType::String, "mode", "mode du leaderboard")
+                .add_string_choice("Tous (défaut)", "all")
+                .add_string_choice("Fastest", "FASTEST")
+                .add_string_choice("Shortest", "SHORTEST")
+                .add_string_choice("Reverse", "REVERSE"),
         )
-        .description("Command to get the leaderboard")
+        .description("Commande pour avoir le leaderboard")
 }

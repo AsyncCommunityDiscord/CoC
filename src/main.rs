@@ -57,6 +57,7 @@ async fn main() {
                 worker_handle.run(client_ref).await;
             });
         }
+
         println!("Starting bot...");
         if let Err(err) = client.start().await {
             eprintln!("Could not start client: {err:?}");
